@@ -3,7 +3,7 @@ from pydantic import BaseModel
 from app.models.music import Music
 from app.repositories.music_repository import MusicRepository
 from app.repositories.group_repository import GroupRepository
-from app.db.connection import get_connection
+from app.db.connection import get_db
 from fastapi import Depends
 from app.dependencies.authorisation import  require_role
 from app.enum.user_role import UserRole
@@ -22,7 +22,7 @@ class MusicRequest(BaseModel):
 
 @router.post("/", dependencies=[Depends(require_role(UserRole.ADMIN))])
 def create_music(music_data: MusicRequest):
-    db = get_connection()
+    db=Depends(get_db)
 
     music_repository = MusicRepository(db)
     group_repository = GroupRepository(db)
@@ -52,7 +52,7 @@ def create_music(music_data: MusicRequest):
 
 @router.get("/")
 def get_musics():
-    db = get_connection()
+    db=Depends(get_db)
     repository = MusicRepository(db)
 
     musics = repository.get_all()
@@ -69,7 +69,7 @@ def get_musics():
 
 @router.get("/group/{group_id}")
 def get_musics_by_group(group_id: int):
-    db = get_connection()
+    db=Depends(get_db)
 
     group_repository = GroupRepository(db)
     music_repository = MusicRepository(db)
@@ -96,7 +96,7 @@ def get_musics_by_group(group_id: int):
 
 @router.get("/{music_id}")
 def get_music(music_id: int):
-    db = get_connection()
+    db=Depends(get_db)
     repository = MusicRepository(db)
 
     music = repository.get_by_id(music_id)
@@ -116,7 +116,7 @@ def get_music(music_id: int):
 
 @router.put("/{music_id}", dependencies=[Depends(require_role(UserRole.ADMIN))])
 def update_music(music_id: int, music_data: MusicRequest):
-    db = get_connection()
+    db=Depends(get_db)
 
     music_repository = MusicRepository(db)
     group_repository = GroupRepository(db)
@@ -151,7 +151,7 @@ def update_music(music_id: int, music_data: MusicRequest):
 
 @router.delete("/{music_id}", dependencies=[Depends(require_role(UserRole.ADMIN))])
 def delete_music(music_id: int):
-    db = get_connection()
+    db=Depends(get_db)
     repository = MusicRepository(db)
 
     deleted = repository.delete(music_id)

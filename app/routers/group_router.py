@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from app.models.group import Group
 from app.repositories.group_repository import GroupRepository
-from app.db.connection import get_connection
+from app.db.connection import get_db
 from fastapi import Depends
 from app.dependencies.authorisation import  require_role
 from app.enum.user_role import UserRole
@@ -21,7 +21,7 @@ class GroupRequest(BaseModel):
 
 @router.post("/", dependencies=[Depends(require_role(UserRole.ADMIN))])
 def create_group(group_data: GroupRequest):
-    db = get_connection()
+    db=Depends(get_db)
     repository = GroupRepository(db)
 
     group = Group(name=group_data.name)
@@ -36,7 +36,7 @@ def create_group(group_data: GroupRequest):
 
 @router.get("/")
 def get_groups():
-    db = get_connection()
+    db=Depends(get_db)
     repository = GroupRepository(db)
 
     groups = repository.get_all()
@@ -52,7 +52,7 @@ def get_groups():
 
 @router.get("/{group_id}")
 def get_group(group_id: int):
-    db = get_connection()
+    db=Depends(get_db)
     repository = GroupRepository(db)
 
     group = repository.get_by_id(group_id)
@@ -71,7 +71,7 @@ def get_group(group_id: int):
 
 @router.put("/{group_id}", dependencies=[Depends(require_role(UserRole.ADMIN))])
 def update_group(group_id: int, group_data: GroupRequest):
-    db = get_connection()
+    db=Depends(get_db)
     repository = GroupRepository(db)
 
     group = repository.get_by_id(group_id)
@@ -94,7 +94,7 @@ def update_group(group_id: int, group_data: GroupRequest):
 
 @router.delete("/{group_id}", dependencies=[Depends(require_role(UserRole.ADMIN))])
 def delete_group(group_id: int):
-    db = get_connection()
+    db=Depends(get_db)
     repository = GroupRepository(db)
 
     deleted = repository.delete(group_id)

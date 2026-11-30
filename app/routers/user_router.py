@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from typing import Iterator
-from app.db.connection import get_connection
+from app.db.connection import get_db
 from app.repositories.user_repository import UserRepository
 from app.services.user_service import UserService
 from app.schemas.user import UserCreate, UserResponse
@@ -12,16 +12,8 @@ router = APIRouter(
     tags=["User"],
 )
 
-
-def get_user_service() -> Iterator[UserService]:
-    db = get_connection()
-
-    try:
-        repository = UserRepository(db)
-        yield UserService(repository)
-    finally:
-        db.close()
-
+def get_user_service(db=Depends(get_db)) -> UserService:
+    return UserService(UserRepository(db))
 
 @router.post("/users", response_model=UserResponse, dependencies=[Depends(require_role(UserRole.ADMIN))]) 
 def create_user(

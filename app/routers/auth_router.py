@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from app.db.connection import get_connection
+from app.db.connection import get_db
 from app.repositories.user_repository import UserRepository
 from app.services.user_service import UserService
 from app.schemas.auth import LoginRequest, TokenResponse
@@ -11,7 +11,7 @@ router = APIRouter(
 )
 
 
-def get_auth_service(db=Depends(get_connection)):
+def get_auth_service(db=Depends(get_db)):
     repository = UserRepository(db)
     return UserService(repository)
 

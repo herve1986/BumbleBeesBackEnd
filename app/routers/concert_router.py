@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from app.models.concert import Concert
 from app.repositories.concert_repository import ConcertRepository
-from app.db.connection import get_connection
+from app.db.connection import get_db
 from fastapi import Depends
 from app.dependencies.authorisation import  require_role
 from app.enum.user_role import UserRole
@@ -23,7 +23,7 @@ class ConcertRequest(BaseModel):
 
 @router.post("/", dependencies=[Depends(require_role(UserRole.ADMIN))])
 def create_concert(concert_data: ConcertRequest):
-    db = get_connection()
+    db=Depends(get_db)
     repository = ConcertRepository(db)
 
     concert = Concert(
@@ -46,7 +46,7 @@ def create_concert(concert_data: ConcertRequest):
 
 @router.get("/")
 def get_concerts():
-    db = get_connection()
+    db=Depends(get_db)
     repository = ConcertRepository(db)
 
     concerts = repository.get_all()
@@ -65,7 +65,7 @@ def get_concerts():
 
 @router.get("/{concert_id}")
 def get_concert(concert_id: int):
-    db = get_connection()
+    db=Depends(get_db)
     repository = ConcertRepository(db)
 
     concert = repository.get_by_id(concert_id)
@@ -87,7 +87,7 @@ def get_concert(concert_id: int):
 
 @router.put("/{concert_id}", dependencies=[Depends(require_role(UserRole.ADMIN))])
 def update_concert(concert_id: int, concert_data: ConcertRequest):
-    db = get_connection()
+    db=Depends(get_db)
     repository = ConcertRepository(db)
 
     concert = repository.get_by_id(concert_id)
@@ -116,7 +116,7 @@ def update_concert(concert_id: int, concert_data: ConcertRequest):
 
 @router.delete("/{concert_id}", dependencies=[Depends(require_role(UserRole.ADMIN))])
 def delete_concert(concert_id: int):
-    db = get_connection()
+    db=Depends(get_db)
     repository = ConcertRepository(db)
 
     deleted = repository.delete(concert_id)

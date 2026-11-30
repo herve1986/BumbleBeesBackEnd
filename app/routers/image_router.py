@@ -2,7 +2,7 @@ from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from pathlib import Path
 from app.models.image import Image
 from app.repositories.image_repository import ImageRepository
-from app.db.connection import get_connection
+from app.db.connection import get_db
 from fastapi import Depends
 from app.dependencies.authorisation import require_role
 from app.enum.user_role import UserRole
@@ -20,7 +20,7 @@ def create_image(
     title: str = Form(...),
     file: UploadFile = File(...)
 ):
-    db = get_connection()
+    db=Depends(get_db)
     repository = ImageRepository(db)
 
     # Vérifier le type de fichier
@@ -63,7 +63,7 @@ def create_image(
 
 @router.get("/")
 def get_all_images():
-    db = get_connection()
+    db=Depends(get_db)
     repository = ImageRepository(db)
 
     images = repository.get_all()
@@ -80,7 +80,7 @@ def get_all_images():
 
 @router.get("/{image_id}")
 def get_image(image_id: int):
-    db = get_connection()
+    db=Depends(get_db)
     repository = ImageRepository(db)
 
     image = repository.get_by_id(image_id)
@@ -103,7 +103,7 @@ def update_image(
     image_id: int,
     title: str = Form(...)
 ):
-    db = get_connection()
+    db=Depends(get_db)
     repository = ImageRepository(db)
 
     image = repository.get_by_id(image_id)
@@ -127,7 +127,7 @@ def update_image(
 
 @router.delete("/{image_id}", dependencies=[Depends(require_role(UserRole.ADMIN))])
 def delete_image_route(image_id: int):
-    db = get_connection()
+    db=Depends(get_db)
     repository = ImageRepository(db)
 
     image = repository.get_by_id(image_id)

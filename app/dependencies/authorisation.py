@@ -2,7 +2,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from app.core.jwt import verify_access_token
 from app.repositories.user_repository import UserRepository
-from app.db.connection import get_connection
+from app.db.connection import get_db
 from app.models.user import User
 from app.enum.user_role import UserRole
 
@@ -11,7 +11,7 @@ security = HTTPBearer()
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
-    db=Depends(get_connection)
+    db=Depends(get_db)
 ):
     token = credentials.credentials
 
