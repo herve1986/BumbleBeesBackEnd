@@ -15,4 +15,4 @@ def get_db():
     try:
         yield conn
     finally:
-        pass
+        conn.close()

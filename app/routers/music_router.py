@@ -21,8 +21,8 @@ class MusicRequest(BaseModel):
 
 
 @router.post("/", dependencies=[Depends(require_role(UserRole.ADMIN))])
-def create_music(music_data: MusicRequest):
-    db=Depends(get_db)
+def create_music(music_data: MusicRequest, db=Depends(get_db)):
+    
 
     music_repository = MusicRepository(db)
     group_repository = GroupRepository(db)
@@ -51,7 +51,7 @@ def create_music(music_data: MusicRequest):
 
 
 @router.get("/")
-def get_musics():
+def get_musics(db=Depends(get_db)):
     db=Depends(get_db)
     repository = MusicRepository(db)
 
@@ -68,8 +68,7 @@ def get_musics():
 
 
 @router.get("/group/{group_id}")
-def get_musics_by_group(group_id: int):
-    db=Depends(get_db)
+def get_musics_by_group(group_id: int, db=Depends(get_db)):
 
     group_repository = GroupRepository(db)
     music_repository = MusicRepository(db)
@@ -95,8 +94,8 @@ def get_musics_by_group(group_id: int):
 
 
 @router.get("/{music_id}")
-def get_music(music_id: int):
-    db=Depends(get_db)
+def get_music(music_id: int, db=Depends(get_db)):
+    
     repository = MusicRepository(db)
 
     music = repository.get_by_id(music_id)
@@ -115,9 +114,8 @@ def get_music(music_id: int):
 
 
 @router.put("/{music_id}", dependencies=[Depends(require_role(UserRole.ADMIN))])
-def update_music(music_id: int, music_data: MusicRequest):
-    db=Depends(get_db)
-
+def update_music(music_id: int, music_data: MusicRequest, db=Depends(get_db)):
+    
     music_repository = MusicRepository(db)
     group_repository = GroupRepository(db)
 
@@ -150,8 +148,8 @@ def update_music(music_id: int, music_data: MusicRequest):
 
 
 @router.delete("/{music_id}", dependencies=[Depends(require_role(UserRole.ADMIN))])
-def delete_music(music_id: int):
-    db=Depends(get_db)
+def delete_music(music_id: int, db=Depends(get_db)):
+    
     repository = MusicRepository(db)
 
     deleted = repository.delete(music_id)

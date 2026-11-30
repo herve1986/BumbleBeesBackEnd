@@ -16,11 +16,8 @@ router = APIRouter(
 
 
 @router.post("/", dependencies=[Depends(require_role(UserRole.ADMIN))])
-def create_image(
-    title: str = Form(...),
-    file: UploadFile = File(...)
-):
-    db=Depends(get_db)
+def create_image(title: str = Form(...),file: UploadFile = File(...), db=Depends(get_db)):
+    
     repository = ImageRepository(db)
 
     # Vérifier le type de fichier
@@ -62,8 +59,8 @@ def create_image(
 
 
 @router.get("/")
-def get_all_images():
-    db=Depends(get_db)
+def get_all_images(db=Depends(get_db)):
+    
     repository = ImageRepository(db)
 
     images = repository.get_all()
@@ -79,8 +76,8 @@ def get_all_images():
 
 
 @router.get("/{image_id}")
-def get_image(image_id: int):
-    db=Depends(get_db)
+def get_image(image_id: int, db=Depends(get_db)):
+    
     repository = ImageRepository(db)
 
     image = repository.get_by_id(image_id)
@@ -99,11 +96,8 @@ def get_image(image_id: int):
 
 
 @router.put("/{image_id}", dependencies=[Depends(require_role(UserRole.ADMIN))])
-def update_image(
-    image_id: int,
-    title: str = Form(...)
-):
-    db=Depends(get_db)
+def update_image(image_id: int,title: str = Form(...), db=Depends(get_db)):
+    
     repository = ImageRepository(db)
 
     image = repository.get_by_id(image_id)
@@ -126,8 +120,8 @@ def update_image(
 
 
 @router.delete("/{image_id}", dependencies=[Depends(require_role(UserRole.ADMIN))])
-def delete_image_route(image_id: int):
-    db=Depends(get_db)
+def delete_image_route(image_id: int, db=Depends(get_db)):
+    
     repository = ImageRepository(db)
 
     image = repository.get_by_id(image_id)

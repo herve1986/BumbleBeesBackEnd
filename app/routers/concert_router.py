@@ -22,8 +22,8 @@ class ConcertRequest(BaseModel):
 
 
 @router.post("/", dependencies=[Depends(require_role(UserRole.ADMIN))])
-def create_concert(concert_data: ConcertRequest):
-    db=Depends(get_db)
+def create_concert(concert_data: ConcertRequest, db=Depends(get_db)):
+    
     repository = ConcertRepository(db)
 
     concert = Concert(
@@ -45,8 +45,7 @@ def create_concert(concert_data: ConcertRequest):
 
 
 @router.get("/")
-def get_concerts():
-    db=Depends(get_db)
+def get_concerts(db=Depends(get_db)):
     repository = ConcertRepository(db)
 
     concerts = repository.get_all()
@@ -64,8 +63,7 @@ def get_concerts():
 
 
 @router.get("/{concert_id}")
-def get_concert(concert_id: int):
-    db=Depends(get_db)
+def get_concert(concert_id: int, db=Depends(get_db)):
     repository = ConcertRepository(db)
 
     concert = repository.get_by_id(concert_id)
@@ -86,8 +84,7 @@ def get_concert(concert_id: int):
 
 
 @router.put("/{concert_id}", dependencies=[Depends(require_role(UserRole.ADMIN))])
-def update_concert(concert_id: int, concert_data: ConcertRequest):
-    db=Depends(get_db)
+def update_concert(concert_id: int, concert_data: ConcertRequest, db=Depends(get_db)):
     repository = ConcertRepository(db)
 
     concert = repository.get_by_id(concert_id)
@@ -115,8 +112,7 @@ def update_concert(concert_id: int, concert_data: ConcertRequest):
 
 
 @router.delete("/{concert_id}", dependencies=[Depends(require_role(UserRole.ADMIN))])
-def delete_concert(concert_id: int):
-    db=Depends(get_db)
+def delete_concert(concert_id: int, db=Depends(get_db)):
     repository = ConcertRepository(db)
 
     deleted = repository.delete(concert_id)
