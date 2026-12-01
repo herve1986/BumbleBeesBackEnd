@@ -35,7 +35,7 @@ class ConcertRepository:
             """
             SELECT id, address, city, date, hour
             FROM concerts
-            ORDER BY date DESC
+            ORDER BY date ASC
             """
         )
 
